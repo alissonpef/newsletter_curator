@@ -1,198 +1,224 @@
 <a id="readme-top"></a>
 
-<!-- ESCUDOS DO PROJETO -->
+<!-- PROJECT SHIELDS -->
+<div align="center">
 
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
+[![License: MIT][license-shield]][license-url]
 [![LinkedIn][linkedin-shield]][linkedin-url]
 
-<!-- LOGOTIPO DO PROJETO -->
+</div>
+
+<!-- PROJECT HEADER -->
 <br />
 <div align="center">
-  <a href="https://github.com/alissonpef/newsletter_curator">
-    <img src="assets/newsletter-curator.png" alt="Logo" width="120" height="120">
-  </a>
+  <h1>Newsletter Curator (Hermes)</h1>
 
-  <h3 align="center">Hermes Newsletter Curator</h3>
+  <p>
+    <strong>Clean-architecture newsletter curation pipeline that ingests IMAP emails, synthesizes digests via Ollama, indexes chunks in ChromaDB, and exports PDF, audio, and Kindle editions.</strong>
+  </p>
 
-  <p align="center">
-    Um pipeline editorial premium para curadoria de newsletters financeiras com busca semântica.
-    <br />
-    <a href="https://github.com/alissonpef/newsletter_curator"><strong>Explore a documentação »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/alissonpef/newsletter_curator/issues">Reportar Bug</a>
+  <p>
+    <a href="#about-the-project">About</a>
     &middot;
-    <a href="https://github.com/alissonpef/newsletter_curator/issues">Solicitar Recurso</a>
+    <a href="#built-with">Tech Stack</a>
+    &middot;
+    <a href="#getting-started">Getting Started</a>
+    &middot;
+    <a href="#usage">Usage</a>
+    &middot;
+    <a href="#project-structure">Project Structure</a>
   </p>
 </div>
 
-<!-- ÍNDICE -->
+<!-- TABLE OF CONTENTS -->
 <details>
-  <summary>Índice</summary>
+  <summary><strong>Table of Contents</strong></summary>
   <ol>
     <li>
-      <a href="#sobre-o-projeto">Sobre O Projeto</a>
+      <a href="#about-the-project">About The Project</a>
       <ul>
-        <li><a href="#construído-com">Construído Com</a></li>
+        <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
     <li>
-      <a href="#começando">Começando</a>
+      <a href="#getting-started">Getting Started</a>
       <ul>
-        <li><a href="#pré-requisitos">Pré-requisitos</a></li>
-        <li><a href="#instalação">Instalação</a></li>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#environment-variables">Environment Variables</a></li>
       </ul>
     </li>
-    <li><a href="#uso">Uso</a></li>
-    <li><a href="#contribuindo">Contribuindo</a></li>
-    <li><a href="#licença">Licença</a></li>
-    <li><a href="#contato">Contato</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#project-structure">Project Structure</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
 
-<!-- SOBRE O PROJETO -->
+---
 
-## Sobre O Projeto
+## About The Project
 
-O **Hermes** é a evolução definitiva do curador de newsletters. O sistema atua como um editor humano de alta performance: lê seus e-mails, sintetiza um "Resumo Executivo" coeso e gerencia todo o seu histórico através de uma base de conhecimento vetorial.
+Newsletter Curator (Hermes) is structured around Clean Architecture (`core`, `use_cases`, and `infra/adapters`). It fetches allowed newsletter emails over IMAP, strips tracking and boilerplate HTML with BeautifulSoup, enriches market tickers using `yfinance`, and generates structured daily digests through a local Ollama LLM.
 
-Aqui está o porquê:
+Processed articles are embedded and stored in ChromaDB for semantic search, compiled into PDFs via `fpdf2`, narrated to MP3 via `edge-tts`, and optionally delivered to a Kindle address over SMTP. A FastAPI + Jinja2 web interface exposes the daily editorial dashboard and vector search.
 
-- **Síntese Editorial (LLM):** Uso do Ollama para redigir textos contínuos e fluidos, eliminando a fragmentação de notícias repetidas.
-- **Busca Vetorial Semântica:** Integração com **ChromaDB** para pesquisar conceitos e temas em todo o histórico de newsletters (ex: "impacto da Petrobras no IPCA").
-- **Interface Premium (Editorial Look):** Dashboard web com estética de revista de luxo, centralização inteligente e design responsivo (18px grid).
-- **Podcast & PDF:** Geração automatizada de áudio TTS e relatórios PDF minimalistas para consumo em qualquer lugar.
-- **Pipeline Automatizado:** Scripts robustos para processamento diário e gerenciamento do servidor.
+![Newsletter Curator Dashboard](assets/newsletter-curator.png)
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+### Built With
 
-### Construído Com
+- [![Python][python-shield]][python-url]
+- [![FastAPI][fastapi-shield]][fastapi-url]
+- [![Ollama][ollama-shield]][ollama-url]
+- [![ChromaDB][chroma-shield]][chroma-url]
+- [![pytest][pytest-shield]][pytest-url]
+- [![Ruff][ruff-shield]][ruff-url]
 
-Esta seção lista os principais frameworks, linguagens e bibliotecas que dão vida a este projeto:
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-- [![Python][Python.org]][Python-url]
-- [![FastAPI][FastAPI.tiangolo.com]][FastAPI-url]
-- [![ChromaDB][Chroma.db]][Chroma-url]
-- [![Ollama][Ollama.com]][Ollama-url]
-- [![Jinja2][Jinja.palletsprojects.com]][Jinja-url]
-- [![FPDF2][FPDF2.github.io]][FPDF-url]
+---
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+## Getting Started
 
-<!-- COMEÇANDO -->
+### Prerequisites
 
-## Começando
+- Python 3.11+ and `uv`
+- Local [Ollama](https://ollama.com/) instance with chat and embedding models pulled (e.g., `qwen3:4b` and `nomic-embed-text`)
 
-Para ter uma cópia local rodando e funcionando, siga os passos simples abaixo.
+### Installation
 
-### Pré-requisitos
+```bash
+git clone https://github.com/alissonpef/newsletter_curator.git
+cd newsletter_curator
 
-Este projeto exige Python 3.11+ e a ferramenta `uv` para o gerenciamento ágil de dependências e ambiente virtual.
+# Copy environment template
+cp .env.example .env
 
-- Instale o `uv` (caso ainda não o tenha):
-  ```sh
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-  ```
-- **Ollama**: Certifique-se de ter o Ollama instalado localmente e executando com os modelos necessários (`qwen2.5:7b` e `mxbai-embed-large` ou equivalentes).
-
-### Instalação
-
-1. Clone o repositório:
-   ```sh
-   git clone https://github.com/alissonpef/newsletter_curator.git
-   ```
-2. Instale as dependências e configure o ambiente com `uv`:
-   ```sh
-   uv sync --all-extras --dev
-   ```
-3. Crie e configure o arquivo `.env` com base no exemplo:
-   ```sh
-   cp .env.example .env
-   ```
-4. Edite o arquivo `.env` com suas credenciais de e-mail (IMAP/SMTP) e configurações de modelo.
-
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
-
-<!-- EXEMPLOS DE USO -->
-
-## Uso
-
-### 1. Iniciar o Dashboard Web (Interface Editorial)
-
-Use o script de inicialização do servidor web (que também garante a inicialização do banco vetorial):
-```sh
-./hermes_web.sh
-```
-Ou diretamente com `uv`:
-```sh
-uv run python -m hermes.main
-```
-Acesse o painel em: `http://127.0.0.1:8787`
-
-### 2. Rodar o Pipeline de Curação Diária (Terminal)
-
-Para processar manualmente as newsletters do dia atual:
-```sh
-./hermes_run.sh
-```
-Ou para uma data específica (DD/MM/AAAA ou AAAA-MM-DD):
-```sh
-./hermes_run.sh 25/04/2026
-```
-Ou diretamente com `uv`:
-```sh
-uv run python -m hermes.cli 2026-04-25
+# Install dependencies including dev extras
+uv sync --all-extras --dev
 ```
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+### Environment Variables
 
-<!-- CONTRIBUINDO -->
+| Variable | Description | Required |
+| :--- | :--- | :--- |
+| `IMAP_HOST` / `IMAP_PORT` / `IMAP_USE_SSL` | IMAP server connection settings | Yes |
+| `IMAP_USERNAME` / `IMAP_PASSWORD` | IMAP credentials for reading newsletters | Yes |
+| `IMAP_MAILBOX` / `IMAP_SEARCH_STRATEGY` | Mailbox name and search mode (`UID`) | No |
+| `NEWSLETTER_ALLOWED_SENDERS` | Comma-separated list of allowed sender addresses | Yes |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USE_SSL` | SMTP server settings for Kindle delivery | No |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` / `KINDLE_ADDRESS` | SMTP credentials and target Kindle email | No |
+| `OLLAMA_BASE_URL` / `OLLAMA_CHAT_MODEL` / `OLLAMA_TIMEOUT_SECONDS` | Ollama endpoint, model name, and timeout | Yes |
+| `CHROMA_PERSIST_DIR` / `CHROMA_EMBEDDING_MODEL` | ChromaDB storage directory and embedding model | Yes |
+| `WEB_HOST` / `WEB_PORT` / `WEB_DEFAULT_DAYS_BACK` | FastAPI server bind address, port, and lookback window | No |
 
-## Contribuindo
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-As contribuições tornam a comunidade de software livre um local maravilhoso para aprender, inspirar e criar. Qualquer contribuição que você fizer será **extremamente valiosa**.
+---
 
-1. Faça o Fork do Projeto
-2. Crie a sua Branch de Funcionalidade (`git checkout -b feature/FuncionalidadeIncrivel`)
-3. Commit suas Mudanças (`git commit -m 'Adicione alguma FuncionalidadeIncrivel'`)
-4. Faça o Push para a Branch (`git push origin feature/FuncionalidadeIncrivel`)
-5. Abra um Pull Request
+## Usage
 
-### Principais contribuidores:
+```bash
+# Run daily curation pipeline via CLI (optional date: YYYY-MM-DD or DD/MM/YY)
+PYTHONPATH=src uv run python -m hermes.cli
+
+# Start the FastAPI web dashboard
+PYTHONPATH=src uv run python -m hermes.main
+
+# Run unit tests
+uv run pytest tests/
+
+# Lint and format check
+uv run ruff check .
+uv run ruff format . --check
+```
+
+Convenience scripts `./hermes_run.sh` and `./hermes_web.sh` are also available on Linux to ensure Ollama is running before starting the CLI or web server.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+## Project Structure
+
+```text
+├── assets/                     # Dashboard preview image
+├── src/hermes/
+│   ├── core/                   # Domain entities, interfaces, and digest document builder
+│   ├── infra/
+│   │   ├── adapters/           # IMAP, Ollama, ChromaDB, FPDF, edge-tts, yfinance, Kindle
+│   │   ├── web/                # FastAPI server and routes
+│   │   └── container.py        # Dependency injection container
+│   ├── templates/              # Jinja2 HTML templates (dashboard, search)
+│   ├── use_cases/              # process_daily, search_knowledge, send_to_kindle
+│   ├── web/static/             # CSS and JS assets
+│   ├── cli.py                  # CLI pipeline entrypoint
+│   └── main.py                 # Web server entrypoint
+├── tests/                      # Unit tests for core and use cases
+├── .env.example                # Environment variables template
+├── hermes_run.sh               # Linux CLI runner with Ollama check
+├── hermes_web.sh               # Linux web server runner with Ollama check
+├── LICENSE                     # MIT License
+├── pyproject.toml              # Project metadata, dependencies, pytest & Ruff config
+└── README.md                   # Project documentation
+```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+## Contributing
+
+Contributions are welcome. Follow the workflow below:
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/your-feature`)
+3. Run tests and linter checks to ensure everything passes
+4. Commit your changes (`git commit -m 'feat: add xyz support'`)
+5. Push to the branch (`git push origin feature/your-feature`)
+6. Open a **Pull Request**
+
+### Contributors
 
 <a href="https://github.com/alissonpef/newsletter_curator/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=alissonpef/newsletter_curator" alt="imagem contrib.rocks" />
+  <img src="https://contrib.rocks/image?repo=alissonpef/newsletter_curator" alt="Project Contributors" />
 </a>
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- LICENÇA -->
+---
 
-## Licença
+## License
 
-Distribuído sob a Licença MIT. Veja o arquivo `LICENSE` para mais informações.
+Distributed under the **MIT** License. See [`LICENSE`](LICENSE) for more information.
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-<!-- CONTATO -->
+---
 
-## Contato
+## Contact
 
-Alisson Pereira Ferreira - [alissonpef@gmail.com](mailto:alissonpef@gmail.com) - [LinkedIn](https://www.linkedin.com/in/alisson-pereira-ferreira/)
+**Álisson Pereira Ferreira**
 
-Link do Projeto: [https://github.com/alissonpef/newsletter_curator](https://github.com/alissonpef/newsletter_curator)
+- Email: [alissonpef@gmail.com](mailto:alissonpef@gmail.com)
+- LinkedIn: [linkedin.com/in/alisson-pereira-ferreira](https://www.linkedin.com/in/alisson-pereira-ferreira/)
+- GitHub: [@alissonpef](https://github.com/alissonpef)
 
-<p align="right">(<a href="#readme-top">voltar ao topo</a>)</p>
+Repository: [https://github.com/alissonpef/newsletter_curator](https://github.com/alissonpef/newsletter_curator)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
 
 Made with ❤️ by **Alisson Pereira**.
 
-<!-- MARKDOWN LINKS & IMAGES -->
+<!-- MARKDOWN SHIELDS & URL REFERENCES -->
+
 [contributors-shield]: https://img.shields.io/github/contributors/alissonpef/newsletter_curator.svg?style=for-the-badge
 [contributors-url]: https://github.com/alissonpef/newsletter_curator/graphs/contributors
 [forks-shield]: https://img.shields.io/github/forks/alissonpef/newsletter_curator.svg?style=for-the-badge
@@ -201,20 +227,19 @@ Made with ❤️ by **Alisson Pereira**.
 [stars-url]: https://github.com/alissonpef/newsletter_curator/stargazers
 [issues-shield]: https://img.shields.io/github/issues/alissonpef/newsletter_curator.svg?style=for-the-badge
 [issues-url]: https://github.com/alissonpef/newsletter_curator/issues
-[license-shield]: https://img.shields.io/github/license/alissonpef/newsletter_curator.svg?style=for-the-badge
-[license-url]: https://github.com/alissonpef/newsletter_curator/blob/main/LICENSE
+[license-shield]: https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge
+[license-url]: LICENSE
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://www.linkedin.com/in/alisson-pereira-ferreira/
-
-[Python.org]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
-[Python-url]: https://www.python.org/
-[FastAPI.tiangolo.com]: https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white
-[FastAPI-url]: https://fastapi.tiangolo.com/
-[Chroma.db]: https://img.shields.io/badge/ChromaDB-fc5603?style=for-the-badge&logo=google-cloud&logoColor=white
-[Chroma-url]: https://www.trychroma.com/
-[Ollama.com]: https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white
-[Ollama-url]: https://ollama.com/
-[Jinja.palletsprojects.com]: https://img.shields.io/badge/Jinja2-B81D24?style=for-the-badge&logo=jinja&logoColor=white
-[Jinja-url]: https://jinja.palletsprojects.com/
-[FPDF2.github.io]: https://img.shields.io/badge/FPDF2-285D4A?style=for-the-badge&logo=pdf&logoColor=white
-[FPDF-url]: https://fpdf2.github.io/fpdf2/
+[python-shield]: https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white
+[python-url]: https://www.python.org/
+[fastapi-shield]: https://img.shields.io/badge/FastAPI-0.116+-009688?style=for-the-badge&logo=fastapi&logoColor=white
+[fastapi-url]: https://fastapi.tiangolo.com/
+[ollama-shield]: https://img.shields.io/badge/Ollama-Local%20LLM-000000?style=for-the-badge
+[ollama-url]: https://ollama.com/
+[chroma-shield]: https://img.shields.io/badge/ChromaDB-Vector%20Store-FF6F00?style=for-the-badge
+[chroma-url]: https://www.trychroma.com/
+[pytest-shield]: https://img.shields.io/badge/pytest-8.x-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white
+[pytest-url]: https://docs.pytest.org/
+[ruff-shield]: https://img.shields.io/badge/Linter-Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black
+[ruff-url]: https://docs.astral.sh/ruff/
